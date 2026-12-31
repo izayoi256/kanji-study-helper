@@ -14,17 +14,29 @@ const lines = (p) => read(p).split(/\r?\n/).filter((l) => l.trim() && !l.startsW
 if (process.argv.includes('--fetch')) await fetchSources();
 
 async function fetchSources() {
+  // 配布元につながらないことがあるので、間を空けてやり直す
+  const get = async (url, read) => {
+    for (const wait of [10, 30, 60, 120, 0]) {
+      try {
+        const r = await fetch(url);
+        if (!r.ok) throw new Error(`${r.status} ${url}`);
+        return await read(r);
+      } catch (e) {
+        if (!wait) throw e;
+        console.log(`取得できず（${e.cause?.code ?? e.message}）。${wait}秒後にやり直す`);
+        await new Promise((ok) => setTimeout(ok, wait * 1000));
+      }
+    }
+  };
   const save = async (url, file) => {
-    const r = await fetch(url);
-    if (!r.ok) throw new Error(`${r.status} ${url}`);
+    const body = Buffer.from(await get(url, (r) => r.arrayBuffer()));
     fs.mkdirSync(file.slice(0, file.lastIndexOf('/')), { recursive: true });
-    fs.writeFileSync(file, Buffer.from(await r.arrayBuffer()));
+    fs.writeFileSync(file, body);
     console.log('取得', file);
   };
   const asset = async (repo, re) => {
-    const r = await fetch(`https://api.github.com/repos/${repo}/releases/latest`);
-    if (!r.ok) throw new Error(`${r.status} ${repo}`);
-    const a = (await r.json()).assets.find((x) => re.test(x.name));
+    const { assets } = await get(`https://api.github.com/repos/${repo}/releases/latest`, (r) => r.json());
+    const a = assets.find((x) => re.test(x.name));
     if (!a) throw new Error(`${repo} に目当てのファイルがない`);
     return a.browser_download_url;
   };
