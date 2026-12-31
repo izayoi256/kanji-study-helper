@@ -1,0 +1,21 @@
+{
+  "name": "kanji-otasuke",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "data": "node scripts/build-data.mjs && node scripts/build-font.mjs",
+    "data:update": "node scripts/build-data.mjs --fetch && node scripts/build-font.mjs",
+    "review": "node scripts/build-review.mjs",
+    "test": "node --test tests/*.test.ts",
+    "build": "tsc --noEmit && vite build && node scripts/build-single.mjs",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "pdfjs-dist": "^6.5.438",
+    "subset-font": "^2.10.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

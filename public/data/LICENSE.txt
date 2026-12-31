@@ -1,0 +1,14 @@
+このフォルダのデータについて
+
+strokes.json
+  KanjiVG (https://kanjivg.tagaini.net/) Copyright (C) Ulrich Apel から、小学校で習う漢字の線だけを取り出したもの。
+  CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+
+kanji.json / words.json / words-more.json
+  次のデータを組み合わせて加工し、自作の使い分けヒントなどを加えたもの。
+  CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+  - JMdict, KANJIDIC2: Electronic Dictionary Research and Development Group の財産。
+    同グループのライセンスに従って使用。 https://www.edrdg.org/edrdg/licence.html
+  - JmdictFurigana: https://github.com/Doublevil/JmdictFurigana
+  - 文部科学省「音訓の小・中・高等学校段階別割り振り表（平成29年3月）」を加工して作成。
+    https://www.mext.go.jp/a_menu/shotou/new-cs/1385768.htm

@@ -1,0 +1,59 @@
+name: 公開
+
+on:
+  push:
+    branches: [main]
+  # 月1回、元データ（JMdict など）を取り直して公開し直す。手動でも動かせる
+  schedule:
+    - cron: '23 18 1 * *'
+  workflow_dispatch:
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: 元データを取り直す
+        if: github.event_name != 'push'
+        run: npm run data:update
+      - run: npm test
+      - run: npm run build
+      - name: 変わったデータを記録する
+        if: github.event_name != 'push'
+        run: |
+          git add public src/assets
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m '元データを更新'
+          git push
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
